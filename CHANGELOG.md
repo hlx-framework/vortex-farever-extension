@@ -11,13 +11,20 @@ and bump the version in both `package.json` and `src/info.json` to match the tag
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-10-10
+
+### Fixed
+- Avoid premature "mod updated" notifications after starting installation (callback indicates staging, not completed deployment); rely on Vortex's install outcome instead.
+
+## [0.0.5] - 2026-10-10
+
 ### Fixed
 - Failed mod installations from auto-updates no longer report as success; errors are propagated and surfaced to the user.
 - Enforce installation of required dependencies (hlx-core and game-version-driver) during setup and when checking for updates; failures are propagated instead of being silently swallowed.
 
 ### Changed
 - Required mod handling refactored into a generic array-based `ensureRequiredMods` with deduplicated setup/update checks.
-- game-version-driver domain corrected to `farever`; latest version is installed when no fixed file ID is specified.
+- game-version-driver added to required mods.
 
 ## [0.0.4] - 2026-09-23
 

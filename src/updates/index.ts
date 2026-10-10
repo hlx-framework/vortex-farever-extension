@@ -40,11 +40,6 @@ function pickCompatibleFile(files: IFareverModFile[], gameVersion: Version): IFa
 async function autoInstallModUpdate(api: types.IExtensionApi, modId: string, modName: string, domain: string, nexusModId: number, file: IFareverModFile): Promise<void> {
   try {
     await installNexusFile(api, domain, nexusModId, file.file_id);
-    api.sendNotification!({
-      id: `farever-mod-updated-${modId}`,
-      type: 'success',
-      message: `${modName} updated to ${file.version}`,
-    });
   } catch (err) {
     reportFailure(api, `Failed to auto-update ${modName}`, err);
     throw err;
@@ -184,11 +179,6 @@ async function ensureRequiredMod(api: types.IExtensionApi, req: IRequiredMod): P
     if (autoUpdateModsEnabled(api)) {
       try {
         await installNexusFile(api, req.domain, req.modId, latest.file_id);
-        api.sendNotification!({
-          id: `farever-${req.modId}-updated`,
-          type: 'success',
-          message: `${req.modName} updated`,
-        });
       } catch (err) {
         reportFailure(api, `Failed to auto-update ${req.modName}`, err);
         throw err;
