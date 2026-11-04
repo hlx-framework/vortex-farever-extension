@@ -9,6 +9,11 @@ Add entries under `[Unreleased]` as changes land.
 Before tagging a release, move the `[Unreleased]` entries under a new `[X.Y.Z] - YYYY-MM-DD` heading,
 and bump the version in both `package.json` and `src/info.json` to match the tag.
 
+## [0.0.7] - 2026-11-04
+
+### Changed
+- Auto-download and install of compatible Farever mod updates is now disabled by default; users can still opt in from the extension settings.
+
 ## [Unreleased]
 
 ## [0.0.6] - 2026-10-10

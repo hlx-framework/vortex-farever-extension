@@ -7,10 +7,10 @@ export const settingsReducer: types.IReducerSpec = {
     [setAutoUpdateMods as any]: (state: any, payload: boolean) => ({ ...state, autoUpdateMods: payload }),
   },
   defaults: {
-    autoUpdateMods: true,
+    autoUpdateMods: false,
   },
 };
 
 export function autoUpdateModsEnabled(api: types.IExtensionApi): boolean {
-  return util.getSafe(api.getState(), ['settings', GAME_ID, 'autoUpdateMods'], true);
+  return util.getSafe(api.getState(), ['settings', GAME_ID, 'autoUpdateMods'], false);
 }

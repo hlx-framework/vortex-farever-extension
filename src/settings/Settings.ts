@@ -21,7 +21,7 @@ function SettingsComponent(props: IConnectedProps & IActionProps): React.ReactEl
 
 function mapStateToProps(state: any): IConnectedProps {
   return {
-    autoUpdateMods: state.settings[GAME_ID]?.autoUpdateMods ?? true,
+    autoUpdateMods: state.settings[GAME_ID]?.autoUpdateMods ?? false,
   };
 }
 
