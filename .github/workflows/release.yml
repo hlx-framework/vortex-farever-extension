@@ -71,3 +71,13 @@ jobs:
             "dist/vortex-farever-extension.zip" \
             --title "vortex-farever-extension $VERSION" \
             --notes-file release_notes.md
+
+  # Tagging a release means publishing it, full stop - needs a matching entry in the
+  # NEXUS_CONFIG secret (see publish-nexus.yml) or the upload step fails.
+  publish-nexus:
+    needs: [verify-version, build-and-release]
+    uses: ./.github/workflows/publish-nexus.yml
+    with:
+      version: ${{ needs.verify-version.outputs.version }}
+    secrets:
+      NEXUS_CONFIG: ${{ secrets.NEXUS_CONFIG }}

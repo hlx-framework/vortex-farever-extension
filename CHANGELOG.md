@@ -9,12 +9,17 @@ Add entries under `[Unreleased]` as changes land.
 Before tagging a release, move the `[Unreleased]` entries under a new `[X.Y.Z] - YYYY-MM-DD` heading,
 and bump the version in both `package.json` and `src/info.json` to match the tag.
 
+## [0.0.8] - 2026-12-02
+
+### Fixed
+- Read HashLink bytecode v7 correctly when resolving the Farever version (including the 0.3.2 PTR build): skip the v7 header's `file_size`/`build_id`, and consume the v7-only enum construct parameter names and per-function `lnames` index that shift every field after them.
+
+## [Unreleased]
+
 ## [0.0.7] - 2026-11-04
 
 ### Changed
 - Auto-download and install of compatible Farever mod updates is now disabled by default; users can still opt in from the extension settings.
-
-## [Unreleased]
 
 ## [0.0.6] - 2026-10-10
 

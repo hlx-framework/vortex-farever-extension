@@ -86,7 +86,7 @@ interface TypeEntry {
   fields?: string[];   // only populated for HOBJ/HSTRUCT (11/21)
 }
 
-function readType(r: Reader, strings: string[]): TypeEntry {
+function readType(r: Reader, strings: string[], version: number): TypeEntry {
   const kind = r.index();
   switch (kind) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
@@ -133,6 +133,9 @@ function readType(r: Reader, strings: string[]): TypeEntry {
         r.index(); // construct name
         const nparams = r.index();
         for (let j = 0; j < nparams; j++) r.index();
+        if (version >= 7) { // v7: per-parameter name indices (unused)
+          for (let j = 0; j < nparams; j++) r.index();
+        }
       }
       return { kind, superIndex: -1 };
     }
@@ -213,6 +216,9 @@ async function parseFareverVersion(hlbootPath: string): Promise<Version> {
   }
   const version = data[3];
   r.pos = 4;
+  if (version >= 7) {
+    r.skip(4 + 16); // file_size (4) + build_id (16)
+  }
   const flags = r.index();
   const hasDebugInfo = (flags & 1) !== 0;
 
@@ -247,7 +253,7 @@ async function parseFareverVersion(hlbootPath: string): Promise<Version> {
   }
 
   const types: TypeEntry[] = [];
-  for (let i = 0; i < ntypes; i++) types.push(readType(r, strings));
+  for (let i = 0; i < ntypes; i++) types.push(readType(r, strings, version));
 
   const globals: number[] = [];
   for (let i = 0; i < nglobals; i++) globals.push(r.index());
@@ -267,6 +273,7 @@ async function parseFareverVersion(hlbootPath: string): Promise<Version> {
       const ins = readInstruction(r);
       if (isEntry) instructions.push(ins);
     }
+    if (version >= 7) r.index(); // v7: per-function lnames index (unused)
     if (hasDebugInfo) {
       skipDebugInfo(r, nops);
       if (version >= 3) {

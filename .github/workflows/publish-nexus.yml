@@ -1,0 +1,56 @@
+name: Publish vortex-farever-extension
+
+# Called as the last job of release.yml - not independently triggered.
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+    secrets:
+      NEXUS_CONFIG:
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version to publish (e.g. 0.0.8)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish-nexus:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.version }}" --pattern "vortex-farever-extension*.zip" --dir dist --repo ${{ github.repository }}
+
+      # Secret NEXUS_CONFIG is a single JSON blob:
+      # { "nexus_api_key": "...", "vortex-farever-extension": { "nexus_domain": "site", "nexus_mod_id": 2120, "nexus_file_group_id": "7681275" } }
+      - name: Read Nexus config
+        id: nexus
+        env:
+          NEXUS_CONFIG: ${{ secrets.NEXUS_CONFIG }}
+        run: |
+          API_KEY=$(jq -r '.nexus_api_key' <<< "$NEXUS_CONFIG")
+          echo "::add-mask::$API_KEY"
+          echo "api_key=$API_KEY" >> "$GITHUB_OUTPUT"
+          echo "file_id=$(jq -r '."vortex-farever-extension".nexus_file_group_id' <<< "$NEXUS_CONFIG")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Nexus Mods
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.9
+        with:
+          api_key: ${{ steps.nexus.outputs.api_key }}
+          file_id: ${{ steps.nexus.outputs.file_id }}
+          filename: dist/vortex-farever-extension.zip
+          version: ${{ inputs.version }}
+          display_name: Vortex Farever Extension
+          description: vortex-farever-extension ${{ inputs.version }}
+          category: main
+          archive_existing_version: true
+          update_mod_version: true
+          primary_mod_manager_download: true
